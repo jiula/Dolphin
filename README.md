@@ -4,17 +4,7 @@ Dolphin 是面向时间序列数据库的浮点压缩算法，在 Chimp 系列�
 对相邻两个 IEEE-754 浮点值的按位异或结果进行压缩，使用 2 位前缀区分「相同值 / 尾零压缩 / 复用前导零 / 新前导零」四种模式，
 并结合前导零量化表与尾零阈值决策降低平均编码位数。本仓库是 Dolphin 的 Java 实现及可复现测试。
 
-## 核心算法
 
-| 类 | 说明 |
-|---|---|
-| `AlterChimp` / `AlterChimpDecompressor` | **Dolphin 双精度（64 位）** 编解码实现，本仓库主算法 |
-| `Dolphin32` / `DolphinDecompressor32` | **Dolphin 单精度（32 位 float）** 编解码实现 |
-| `AlterChimpAblation` / `AlterChimpAblationDecompressor` | 消融实验版本 |
-| `Chimp` / `Chimp32` / `ChimpN` | Chimp / ChimpN 原始算法（对照） |
-| `ACTF` / `AlterACTF` | 前缀树相关的对照算法 |
-| `PmcMR` / `SwingFilter` | 有损压缩对照（PMC-MR、Swing Filter 线性近似） |
-| `OutputBitStream` / `InputBitStream` | 位流读写 |
 
 ### 编码原理（以 AlterChimp 为例）
 
@@ -32,27 +22,6 @@ Dolphin 是面向时间序列数据库的浮点压缩算法，在 Chimp 系列�
 - 测试协议：每块 1000 个值（`TimeseriesFileReader.DEFAULT_BLOCK_SIZE = 1000`），
   平均编码位数 = 总写入位数 / 值个数，同时统计编码/解码耗时并校验解码结果与原值完全一致（无损）。
 
-## 目录结构
-
-```
-chimp-main/
-├── pom.xml
-├── debug_dolphin.java              # Dolphin32 手工调试入口（IDE 直接运行）
-├── test_nan.java                   # Dolphin32 NaN 哨兵测试
-├── src/main/java/
-│   ├── gr/aueb/delorean/chimp/     # Dolphin / Chimp 算法与位流实现
-│   ├── fi/iki/yak/ts/compression/  # Gorilla 参考实现
-│   ├── com/github/kutschkem/fpc/   # FPC 预测器参考实现
-│   └── org/...                     # 基准测试用的压缩编解码器（HBase 相关）
-├── src/test/java/gr/aueb/delorean/chimp/benchmarks/
-│   ├── TestAlterchimp.java         # Dolphin 双精度基准（主测试）
-│   ├── TestACTF.java               # ACTF 基准
-│   ├── TestAlterACTF.java          # AlterACTF 基准
-│   ├── TestLossy.java              # PMC-MR / Swing Filter 有损对照
-│   ├── TestSinglePrecision.java    # Gorilla32 等（Dolphin32 测试当前为注释状态）
-│   └── TimeseriesFileReader.java   # 数据块读取（CSV 每行取第 3 列为数值，块大小 1000）
-└── src/test/resources/             # 63 个 .csv.gz 公开测试数据集
-```
 
 ## 环境要求
 
@@ -68,11 +37,6 @@ mvn -q compile
 # 运行全部测试
 mvn test
 
-# 单独运行某个基准（输出每个数据集的 bits/value、编码/解码耗时）
-mvn test -Dtest=TestAlterchimp     # Dolphin 64 位（AlterChimp）双精度基准
-mvn test -Dtest=TestAlterACTF
-mvn test -Dtest=TestACTF
-mvn test -Dtest=TestLossy
 ```
 
 说明：
